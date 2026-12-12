@@ -6,8 +6,6 @@ bool TWSPackInfo::init(TWSPack* tp)
     if (!Popup::init(335.f, 231.f, "TWS_Box.png"_spr))
         return false;
 
-    int reloadIconTries = 0;
-
     texturePack = tp;
     texturePack->info = this;
 
@@ -15,23 +13,22 @@ bool TWSPackInfo::init(TWSPack* tp)
 
     LazySprite* icon = LazySprite::create({100, 100});
     icon->setLoadCallback(
-        [this, &reloadIconTries, tp, icon](Result<> result) {
-            if (!result.isOk()) 
-            {
+        [this, reloadIconTries = 0, tp, icon](Result<> result) mutable {
+            if (!result.isOk()) {
                 if (reloadIconTries < 3) {
-                    log::info("failed to load icon, please refresh this TWS page to try again."); 
-                    // fallback
-                    icon->initWithSpriteFrameName("TWS_Error.png"_spr);
-                } else {
+                    ++reloadIconTries;
+                    log::info("failed to load texture pack icon; retrying ({}/3).", reloadIconTries);
                     icon->loadFromUrl(tp->IconURL, geode::LazySprite::Format::kFmtPng);
-                    reloadIconTries += 1;
+                } else {
+                    log::warn("failed to load texture pack icon after 3 retries.");
+                    icon->initWithSpriteFrameName("TWS_Error.png"_spr);
                 }
             }
 
             if (tp->featured) {
                 auto featuredSpr = CCSprite::createWithSpriteFrameName("TWS_Featured.png"_spr);
                 featuredSpr->setScale(0.6);
-                featuredSpr->setPosition({ 45, 189.5 });
+                featuredSpr->setPosition({45, 189.5});
                 this->m_mainLayer->addChild(featuredSpr);
             }
         }
