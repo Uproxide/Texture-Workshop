@@ -11,8 +11,6 @@ bool TWSPackCell::init(TWSPack* tp, bool other) {
 
     lighterColor = other;
 
-    int reloadIconTries = 0;
-
     if (lighterColor) {
         this->setOpacity(100);
     } else {
@@ -27,23 +25,22 @@ bool TWSPackCell::init(TWSPack* tp, bool other) {
     // thank you geode lead developers for the awesome creation that is lazy sprite, i love you so much. mwah.
     icon = geode::LazySprite::create({100, 100});
     icon->setLoadCallback(
-        [this, &reloadIconTries, tp](Result<> result) {
-            if (!result.isOk()) 
-            {
+        [this, reloadIconTries = 0, tp](Result<> result) mutable {
+            if (!result.isOk()) {
                 if (reloadIconTries < 3) {
-                    log::info("failed to load icon, please refresh this TWS page to try again."); 
-                    // fallback
-                    icon->initWithSpriteFrameName("TWS_Error.png"_spr);
-                } else {
+                    ++reloadIconTries;
+                    log::info("failed to load icon; retrying ({}/3).", reloadIconTries);
                     icon->loadFromUrl(tp->IconURL, geode::LazySprite::Format::kFmtPng);
-                    reloadIconTries += 1;
+                } else {
+                    log::warn("failed to load texture pack icon after 3 retries.");
+                    icon->initWithSpriteFrameName("TWS_Error.png"_spr);
                 }
             }
 
             if (texturePack->featured) {
                 auto featuredSpr = CCSprite::createWithSpriteFrameName("TWS_Featured.png"_spr);
                 featuredSpr->setScale(0.35);
-                featuredSpr->setPosition({ 18, this->getContentSize().height / 2 });
+                featuredSpr->setPosition({18, this->getContentSize().height / 2});
                 this->addChild(featuredSpr);
             }
         }
