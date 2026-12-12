@@ -266,13 +266,11 @@ bool TWSLayer::init() {
     inp->setPosition(ccp(18, 208));
     inp->hideBG();
     inp->setScale(0.7); // this is so fucking scuffed dude but i guess it works
-    auto inputNode = inp->getInputNode();
-    inputNode->setTag(12);
-    inputNode->setPositionY(inputNode->getPositionY() - 5);
-    inputNode->setPositionX(5);
-    inputNode->m_textLabel->setAnchorPoint(ccp(0, 0.5));
-    inputNode->m_textLabel->setScale(0.6);
-    inp->setDelegate(this);
+    inp->setCallback([this](std::string const&) {
+        boobs::search = inp->getString();
+        this->unschedule(schedule_selector(TWSLayer::doThingIdrk));
+        this->scheduleOnce(schedule_selector(TWSLayer::doThingIdrk), 1.5f);
+    });
     inp->setCommonFilter(CommonFilter::Any);
 
     filterPopdown = CCSprite::createWithSpriteFrameName("TWS_FiltersPopdown.png"_spr);
@@ -289,11 +287,14 @@ bool TWSLayer::init() {
 
     creatorInp = TextInput::create(85, "Creator", "bigFont.fnt");
     creatorInp->setTag(13);
-    creatorInp->setDelegate(this);
     creatorInp->setCommonFilter(CommonFilter::Any);
     creatorInp->setScale(0.675);
+    creatorInp->setCallback([this](std::string const&) {
+        boobs::creatorSearch = creatorInp->getString();
+        this->unschedule(schedule_selector(TWSLayer::doThingIdrk));
+        this->scheduleOnce(schedule_selector(TWSLayer::doThingIdrk), 1.5f);
+    });
     filterMenu->addChild(creatorInp);
-    creatorInp->getInputNode()->setTag(13);
     creatorInp->setPositionX(113);
     creatorInp->setZOrder(1);
 
@@ -741,20 +742,7 @@ void TWSLayer::keyBackClicked() {
     onClose(nullptr);
 }
 
-void TWSLayer::textChanged(CCTextInputNode* node) {
-    if (node->getTag() == 12) {
-        boobs::search = inp->getString();
 
-        this->unschedule(schedule_selector(TWSLayer::doThingIdrk));
-        this->scheduleOnce(schedule_selector(TWSLayer::doThingIdrk), 1.5f);    
-    } else if (node->getTag() == 13) {
-        boobs::creatorSearch = creatorInp->getString();
-
-        this->unschedule(schedule_selector(TWSLayer::doThingIdrk));
-        this->scheduleOnce(schedule_selector(TWSLayer::doThingIdrk), 1.5f);   
-    }
-
-}
 
 void TWSLayer::doThingIdrk(float) {
     getTexturePacks(boobs::search);
