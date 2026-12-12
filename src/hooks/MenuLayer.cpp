@@ -1,4 +1,3 @@
-
 #include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
@@ -22,7 +21,6 @@ class $modify(MyMenuLayer, MenuLayer) {
         );
 
         auto menu = this->getChildByID("right-side-menu");
-
         if (!menu) {
             log::warn("Texture Workshop: could not find the right-side menu.");
             return true;
