@@ -424,7 +424,7 @@ void TWSLayer::getTexturePacks(std::string searchQuery) {
 
     if (Mod::get()->getSettingValue<bool>("version-filter")) {
         std::string currentUrlStr = url;
-        url = fmt::format("{}&version={}", currentUrlStr, Loader::get()->getGameVersion());
+        url = fmt::format("{}&version=2.2091", currentUrlStr);
     }
 
     if (!searchQuery.empty()) {
@@ -505,7 +505,7 @@ void TWSLayer::getTexturePacksCount(std::string searchQuery) {
 
     if (Mod::get()->getSettingValue<bool>("version-filter")) {
         std::string currentPageUrlStr = pageCountUrl;
-        pageCountUrl = fmt::format("{}&version={}", currentPageUrlStr, Loader::get()->getGameVersion());
+        pageCountUrl = fmt::format("{}&version=2.2091", currentPageUrlStr);
     }
 
     if (!searchQuery.empty()) {
